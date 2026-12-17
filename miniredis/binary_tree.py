@@ -133,12 +133,8 @@ class BinaryTree:
             if current.right is not None:
                 stack.insert_front(current.right)
         # 위 결과는 (루트 → 오른쪽 → 왼쪽)이므로 뒤집으면 후위 순회가 된다.
-        reversed_order = []
-        cursor = len(visited) - 1
-        while cursor >= 0:
-            reversed_order.append(visited[cursor])
-            cursor -= 1
-        return reversed_order
+        visited.reverse()
+        return visited
 
     def level_order(self):
         """레벨 순회(위 → 아래, 왼 → 오른쪽). 힙 내부 배열의 순서와 같다."""

@@ -86,8 +86,8 @@
     {
       "path": "miniredis/binary_tree.py",
       "role": "이진 트리·순회(보너스 3)",
-      "bytes": 6945,
-      "sha256": "7112fdf1d6d4eefa884be2f16bb0f4b76da1bc86187fe578db08ed12712c42f3"
+      "bytes": 6800,
+      "sha256": "775c5b463c248d78bc576f7fb1e805f79ba4140bc354a04e7a00951b2913c293"
     },
     {
       "path": "miniredis/bst.py",
@@ -193,7 +193,7 @@
     }
   ],
   "verification": {
-    "generated_at": "2026-12-17 10:57:44",
+    "generated_at": "2026-12-17 11:01:00",
     "self_grader": {
       "command": "python3 test/verify_b5_1.py",
       "score": "100/100",
