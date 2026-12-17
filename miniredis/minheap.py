@@ -11,7 +11,7 @@ TTL 이 걸린 키가 수만 개일 때 "가장 빨리 만료되는 키"를 찾�
 만료 시각이 같아도 키 순서로 결정적(deterministic)인 순서가 만들어진다.
 
 내부 배열은 보너스 1의 `DynamicArray` 를 쓴다(배열 확장 개념 적용).
-`dict`/`set`/`collections`(`heapq` 포함) 는 사용하지 않는다.
+`dict`/`set`/`collections` 와 표준 `heapq` 는 사용하지 않는다.
 """
 
 from .dynamic_array import DynamicArray

@@ -38,8 +38,8 @@
     {
       "path": "README.md",
       "role": "프로젝트 개요·설계 결정·요구 충족 매트릭스",
-      "bytes": 16054,
-      "sha256": "cf3cecf4690c86db86eef0d5ee6b001adc9ec93746e72beec4471c7b9cd65e64"
+      "bytes": 16571,
+      "sha256": "7044759d9ca5b21c3607b9444642d5d0e157539bde31d3ecf34c0e5bf39fc790"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -80,8 +80,8 @@
     {
       "path": "miniredis/minheap.py",
       "role": "최소 힙",
-      "bytes": 5096,
-      "sha256": "ecb7382b65b12effa8cac89590d5869b20335cfe95da22f473c6dad6f324cdeb"
+      "bytes": 5099,
+      "sha256": "a6edf197ee1409b7bec4455f236b28629e6fa072dce4d30d09fd655b9455ec1f"
     },
     {
       "path": "miniredis/binary_tree.py",
@@ -110,8 +110,8 @@
     {
       "path": "miniredis/cli.py",
       "role": "파서·디스패치·출력",
-      "bytes": 11222,
-      "sha256": "b828de87982d56eef0d7c25fff7d9a523811603897a03499cab33d2afcf36d7a"
+      "bytes": 11161,
+      "sha256": "0afabfef76a4bae12f7fa3cb195b5a60b87b3a38bddcb2155f203f8d497c28d1"
     },
     {
       "path": "test/verify_b5_1.py",
@@ -176,8 +176,8 @@
     {
       "path": "docs/AUDIT_REPORT.md",
       "role": "이종 모델 적대적 교차 심사",
-      "bytes": 4603,
-      "sha256": "3c4a2c03c412ac7a668ffca9a7cb07a42ddd1ff03b3de82f70c9143cc43b5760"
+      "bytes": 6348,
+      "sha256": "d1c600e48d15fa4e4f96cbb776c70398cd02f592fb06014e6940514f5a86401d"
     },
     {
       "path": "docs/bonus/STACK_QUEUE_DEQUE.md",
@@ -187,7 +187,7 @@
     }
   ],
   "verification": {
-    "generated_at": "2026-12-17 10:04:01",
+    "generated_at": "2026-12-17 10:09:38",
     "self_grader": {
       "command": "python3 test/verify_b5_1.py",
       "score": "100/100",
