@@ -1,0 +1,206 @@
+{
+  "manifest_version": "1.0",
+  "mission": {
+    "id": "B5-1",
+    "title": "정보를 엄청 빠르게 찾아주는 작은 저장소 만들기 — CLI Mini Redis",
+    "course": "코디세이 AI 올인원 — 자료구조와 알고리즘",
+    "domain": "인메모리 Key-Value 저장소(자료구조 직접 구현)",
+    "owner": "우광택 (@yerihanview)",
+    "repository": "https://github.com/yerihanview/B5-1",
+    "default_branch": "main"
+  },
+  "methodology": {
+    "name": "린 에이전틱 개발 방법론",
+    "version": "META_GUIDE v3.5",
+    "adrs_applied": [
+      "ADR-004",
+      "ADR-008",
+      "ADR-014",
+      "ADR-015",
+      "ADR-016",
+      "ADR-018"
+    ],
+    "pipeline": "ORDER_SHEET → headless generation(claude-sonnet-4 요청 → 게이트웨이 claude-haiku-4 응답) → 수동 보정 → verify_b5_1.py(100/100) → 이종 모델 교차 심사(gpt-5.4 요청) → GitHub push"
+  },
+  "environment": {
+    "runtime": "Python 3.12.16",
+    "platform": "linux",
+    "dependencies": "standard library only",
+    "encoding": "UTF-8 / LF"
+  },
+  "artifacts": [
+    {
+      "path": "main.py",
+      "role": "엔트리 포인트(REPL)",
+      "bytes": 605,
+      "sha256": "7f576428573360587fa269fb09954dde914a519020cac38d30a5fea8f7abd7f1"
+    },
+    {
+      "path": "README.md",
+      "role": "프로젝트 개요·설계 결정·요구 충족 매트릭스",
+      "bytes": 16054,
+      "sha256": "cf3cecf4690c86db86eef0d5ee6b001adc9ec93746e72beec4471c7b9cd65e64"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "role": "저장소 운영·검증 규칙",
+      "bytes": 5054,
+      "sha256": "752012b5252ba04f1cbb8ad02577e4a0a8c97a8bfbf84aca82d7f28d2d53ca62"
+    },
+    {
+      "path": "demo.sh",
+      "role": "6단계 시연 러너",
+      "bytes": 11709,
+      "sha256": "85a713a2c4982f05c1e12483b0a4dd26420475a6d56ac5f3a7d61701ff2111b9"
+    },
+    {
+      "path": "miniredis/__init__.py",
+      "role": "패키지 공개 심볼",
+      "bytes": 1200,
+      "sha256": "2060674e03c8c796df5469cbe58f667be146f221044711768a130e399f4f34fa"
+    },
+    {
+      "path": "miniredis/dynamic_array.py",
+      "role": "동적 배열(보너스 1)",
+      "bytes": 6090,
+      "sha256": "ff2e343015e818e6b9e115640918cc0a68478d5b947a8d2c9da1d128439db8ab"
+    },
+    {
+      "path": "miniredis/linked_list.py",
+      "role": "이중 연결 리스트",
+      "bytes": 6328,
+      "sha256": "32bdd669e4c63ca6add45e4459444c68e65be6f163c509f6bfd616adb386ab15"
+    },
+    {
+      "path": "miniredis/hashmap.py",
+      "role": "체이닝 해시맵",
+      "bytes": 8017,
+      "sha256": "968b158ad4b5e350ca265a8239f8be2e9ee7ef0526c962aff0caa8b20809eb24"
+    },
+    {
+      "path": "miniredis/minheap.py",
+      "role": "최소 힙",
+      "bytes": 5096,
+      "sha256": "ecb7382b65b12effa8cac89590d5869b20335cfe95da22f473c6dad6f324cdeb"
+    },
+    {
+      "path": "miniredis/binary_tree.py",
+      "role": "이진 트리·순회(보너스 3)",
+      "bytes": 6945,
+      "sha256": "7112fdf1d6d4eefa884be2f16bb0f4b76da1bc86187fe578db08ed12712c42f3"
+    },
+    {
+      "path": "miniredis/bst.py",
+      "role": "이진 탐색 트리(보너스 4)",
+      "bytes": 6944,
+      "sha256": "249d4fe61b9439ba69d26f227cac7338cffc37363b02b626cb5e51a406444794"
+    },
+    {
+      "path": "miniredis/pubsub.py",
+      "role": "Pub/Sub(보너스 5)",
+      "bytes": 5654,
+      "sha256": "7b279f84789b000001a5d0e9c168f4ac8e6a011928005406947cc7d9bc1cc4e9"
+    },
+    {
+      "path": "miniredis/engine.py",
+      "role": "저장소·메모리·LRU·TTL 엔진",
+      "bytes": 13397,
+      "sha256": "ecd217572572a4e31618a17467129bbdc91cb5b909cb0c97ade6c3cc0bac3cdc"
+    },
+    {
+      "path": "miniredis/cli.py",
+      "role": "파서·디스패치·출력",
+      "bytes": 11222,
+      "sha256": "b828de87982d56eef0d7c25fff7d9a523811603897a03499cab33d2afcf36d7a"
+    },
+    {
+      "path": "test/verify_b5_1.py",
+      "role": "100점 무인 채점기",
+      "bytes": 34109,
+      "sha256": "c32d8ea8ae684cd202a641a933cab2b54b069f3fbbcfe97359effc1f4019dbac"
+    },
+    {
+      "path": "test/INTERNAL_TEST_REPORT.md",
+      "role": "내부 검증·초안 결함 기록",
+      "bytes": 7574,
+      "sha256": "bd93ec97bb74c1fd4d57c521ccd0100aaeca5852dc2624bfb60e7681b201778f"
+    },
+    {
+      "path": "pipeline/generate.py",
+      "role": "무인 초안 생성 파이프라인",
+      "bytes": 15182,
+      "sha256": "98c3251789355aef387e4ad09573baa00a7d570755cd7b609c475d30e22de9d4"
+    },
+    {
+      "path": "pipeline/cross_audit.py",
+      "role": "이종 모델 적대적 교차 심사 러너",
+      "bytes": 5673,
+      "sha256": "e9cc43d52a41be5634c61c4e6395fecb6a08ef4c2f0075f1c4d17c99bc96f4f5"
+    },
+    {
+      "path": "pipeline/build_manifest.py",
+      "role": "매니페스트 생성기",
+      "bytes": 6626,
+      "sha256": "4e35cd8dcdf650b3b2ccf6bbe03f86e037146cb4e55d95e8994d7d54d5c6352f"
+    },
+    {
+      "path": "docs/MISSION.md",
+      "role": "미션 원문(텍스트)",
+      "bytes": 11394,
+      "sha256": "588fc0b1755dff0d6a783e8db14cba929c4ec82d98faf381bcb4a27ce21ad4bc"
+    },
+    {
+      "path": "docs/ORDER_SHEET.md",
+      "role": "내부 작업 지시서(DoD 13대)",
+      "bytes": 9394,
+      "sha256": "d90c792f3f8f29fb37860028de415ce7881b5d05445f8591751aca5dfec4b93d"
+    },
+    {
+      "path": "docs/RTM.md",
+      "role": "요구사항 추적 매트릭스",
+      "bytes": 9704,
+      "sha256": "57a24b37bf7e858d2510611dc1bd831ca882c2537d9b0eea9c0fa28e45e40540"
+    },
+    {
+      "path": "docs/SUBMISSION.md",
+      "role": "제출 서약·산출물 링크",
+      "bytes": 4595,
+      "sha256": "9453cd822a419df56ffe54447bf7be6cf4aa2a62f799428d3524d617a75c1f29"
+    },
+    {
+      "path": "docs/DEMO_SCENARIO.md",
+      "role": "자동·수동 시연 절차",
+      "bytes": 7664,
+      "sha256": "254c278083a57dd77244234f3e91c7139854d859ef6e34c9c8f160e8a64037cc"
+    },
+    {
+      "path": "docs/AUDIT_REPORT.md",
+      "role": "이종 모델 적대적 교차 심사",
+      "bytes": 4603,
+      "sha256": "3c4a2c03c412ac7a668ffca9a7cb07a42ddd1ff03b3de82f70c9143cc43b5760"
+    },
+    {
+      "path": "docs/bonus/STACK_QUEUE_DEQUE.md",
+      "role": "스택/큐/덱 문서(보너스 2)",
+      "bytes": 9623,
+      "sha256": "86cc5d296ee4243aa59f0d1dec1c93c92e524ea1349366edf214b71d9d7d357d"
+    }
+  ],
+  "verification": {
+    "generated_at": "2026-12-17 10:04:01",
+    "self_grader": {
+      "command": "python3 test/verify_b5_1.py",
+      "score": "100/100",
+      "exit_code": 0
+    },
+    "demo_runner": {
+      "command": "bash demo.sh --non-interactive",
+      "exit_code": 0
+    },
+    "static_rules": {
+      "forbidden_types": "dict/set/collections — AST 검사 0건",
+      "forbidden_libraries": "표준 라이브러리 외 import 0건",
+      "api_key_in_repo": "0건 (검증 명령: CONTRIBUTING.md §4)"
+    }
+  }
+}
