@@ -182,8 +182,8 @@
     {
       "path": "docs/AUDIT_REPORT.md",
       "role": "이종 모델 적대적 교차 심사",
-      "bytes": 6348,
-      "sha256": "d1c600e48d15fa4e4f96cbb776c70398cd02f592fb06014e6940514f5a86401d"
+      "bytes": 7462,
+      "sha256": "f1bd2dcdb81626a7f4f15a9ef0b93110ef6ef8f949f969e66113616f9bc7be45"
     },
     {
       "path": "docs/bonus/STACK_QUEUE_DEQUE.md",
@@ -193,7 +193,7 @@
     }
   ],
   "verification": {
-    "generated_at": "2026-12-17 11:01:00",
+    "generated_at": "2026-12-17 11:11:15",
     "self_grader": {
       "command": "python3 test/verify_b5_1.py",
       "score": "100/100",
