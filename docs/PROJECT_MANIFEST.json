@@ -23,7 +23,7 @@
     "pipeline": "ORDER_SHEET → headless generation(claude-sonnet-4 요청 → 게이트웨이 claude-haiku-4 응답) → 수동 보정 → verify_b5_1.py(100/100) → 이종 모델 교차 심사(gpt-5.4 요청) → GitHub push"
   },
   "environment": {
-    "runtime": "Python 3.12.16",
+    "runtime": "Python 3.12.14",
     "platform": "linux",
     "dependencies": "standard library only",
     "encoding": "UTF-8 / LF"
@@ -38,14 +38,14 @@
     {
       "path": "README.md",
       "role": "프로젝트 개요·설계 결정·요구 충족 매트릭스",
-      "bytes": 16571,
-      "sha256": "7044759d9ca5b21c3607b9444642d5d0e157539bde31d3ecf34c0e5bf39fc790"
+      "bytes": 16610,
+      "sha256": "211a9bd7a5bbe303c87860393ab68600226d8695fb037b053191656c787cfd24"
     },
     {
       "path": "CONTRIBUTING.md",
       "role": "저장소 운영·검증 규칙",
-      "bytes": 5054,
-      "sha256": "752012b5252ba04f1cbb8ad02577e4a0a8c97a8bfbf84aca82d7f28d2d53ca62"
+      "bytes": 5047,
+      "sha256": "c802ac6aca5787098383e806360caa11df9149a3b8732a30a5e97019a82ef705"
     },
     {
       "path": "demo.sh",
@@ -68,8 +68,8 @@
     {
       "path": "miniredis/linked_list.py",
       "role": "이중 연결 리스트",
-      "bytes": 6328,
-      "sha256": "32bdd669e4c63ca6add45e4459444c68e65be6f163c509f6bfd616adb386ab15"
+      "bytes": 6535,
+      "sha256": "6389562dffeed184c378afa3742618afd959ce54ecc4b9ba38b5c325f41869af"
     },
     {
       "path": "miniredis/hashmap.py",
@@ -92,8 +92,8 @@
     {
       "path": "miniredis/bst.py",
       "role": "이진 탐색 트리(보너스 4)",
-      "bytes": 6944,
-      "sha256": "249d4fe61b9439ba69d26f227cac7338cffc37363b02b626cb5e51a406444794"
+      "bytes": 7065,
+      "sha256": "a46881473a4dc601f50122b15f3f5fdb744bab1e1ee35164de6b84cc68be385a"
     },
     {
       "path": "miniredis/pubsub.py",
@@ -104,20 +104,26 @@
     {
       "path": "miniredis/engine.py",
       "role": "저장소·메모리·LRU·TTL 엔진",
-      "bytes": 13397,
-      "sha256": "ecd217572572a4e31618a17467129bbdc91cb5b909cb0c97ade6c3cc0bac3cdc"
+      "bytes": 13883,
+      "sha256": "3955c214828d5ccd1a60ce660bfabf172ed1c4cf76bf375e69dda876f853455e"
     },
     {
       "path": "miniredis/cli.py",
       "role": "파서·디스패치·출력",
-      "bytes": 11161,
-      "sha256": "0afabfef76a4bae12f7fa3cb195b5a60b87b3a38bddcb2155f203f8d497c28d1"
+      "bytes": 11404,
+      "sha256": "ed91a75f379e138358bf3d173208af9b6b6f89fce32a47a9cfe9686c86211209"
     },
     {
       "path": "test/verify_b5_1.py",
       "role": "100점 무인 채점기",
       "bytes": 34109,
       "sha256": "c32d8ea8ae684cd202a641a933cab2b54b069f3fbbcfe97359effc1f4019dbac"
+    },
+    {
+      "path": "test/test_audit_regressions.py",
+      "role": "교차 감사 결함 회귀 테스트",
+      "bytes": 5695,
+      "sha256": "b41fddf852550fefffa19e932a64dac8c4e0bcf8e7ee9257df7746936a4f2623"
     },
     {
       "path": "test/INTERNAL_TEST_REPORT.md",
@@ -140,8 +146,8 @@
     {
       "path": "pipeline/build_manifest.py",
       "role": "매니페스트 생성기",
-      "bytes": 6626,
-      "sha256": "4e35cd8dcdf650b3b2ccf6bbe03f86e037146cb4e55d95e8994d7d54d5c6352f"
+      "bytes": 6707,
+      "sha256": "7398630429614e4b04a23d7ce56cfb2445725d4ecd2f93a208787f3fc5761f1b"
     },
     {
       "path": "docs/MISSION.md",
@@ -158,8 +164,8 @@
     {
       "path": "docs/RTM.md",
       "role": "요구사항 추적 매트릭스",
-      "bytes": 10182,
-      "sha256": "09bd9d4577e826cc154bfc8732a8bf39fc2d1fabe723f6c3e60d81a35dfe9e20"
+      "bytes": 10184,
+      "sha256": "d6c3962a4c97e616001efc4d23800c8ba5ff3bee0d1e92f3cf28e3ab16d4e84d"
     },
     {
       "path": "docs/SUBMISSION.md",
@@ -182,12 +188,12 @@
     {
       "path": "docs/bonus/STACK_QUEUE_DEQUE.md",
       "role": "스택/큐/덱 문서(보너스 2)",
-      "bytes": 9623,
-      "sha256": "86cc5d296ee4243aa59f0d1dec1c93c92e524ea1349366edf214b71d9d7d357d"
+      "bytes": 9127,
+      "sha256": "27b7aaa322f8ccea5cdf89d305a6c221096356811a08796a02dfafb8fc25b608"
     }
   ],
   "verification": {
-    "generated_at": "2026-12-17 10:09:55",
+    "generated_at": "2026-12-17 10:57:44",
     "self_grader": {
       "command": "python3 test/verify_b5_1.py",
       "score": "100/100",

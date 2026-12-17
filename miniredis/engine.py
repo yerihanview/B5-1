@@ -29,10 +29,10 @@ from .linked_list import DoublyLinkedList
 from .minheap import MinHeap
 from .pubsub import PubSubBroker
 
-#: 정수로 인정하는 최대 절댓값(Redis 의 64bit 정수 범위에 맞춘다).
+MIN_INTEGER = -(2 ** 63)
 MAX_INTEGER = 2 ** 63 - 1
-#: 부동소수 오차로 TTL 이 1초 더 세어지지 않게 하는 여유값.
-TTL_EPSILON = 1e-9
+NANOSECONDS_PER_SECOND = 10 ** 9
+EXPIRY_HEAP_SLACK = 64
 
 
 class MiniRedisError(Exception):
@@ -64,69 +64,74 @@ def parse_integer(token):
         # bool 은 int 의 하위형이라 숫자로 새지 않게 먼저 막는다.
         raise IntegerError(f"not an integer: {token!r}")
     if isinstance(token, int):
-        if token > MAX_INTEGER or token < -MAX_INTEGER:
-            raise IntegerError(f"out of range: {token}")
+        if not MIN_INTEGER <= token <= MAX_INTEGER:
+            raise IntegerError("integer out of range")
         return token
     if not isinstance(token, str):
         raise IntegerError(f"not an integer: {token!r}")
     if token == "":
         raise IntegerError("empty integer token")
-    text = token
-    sign = 1
-    if text[0] == "-":
-        sign = -1
-        text = text[1:]
-        if text == "":
-            raise IntegerError("sign only")
-    cursor = 0
-    while cursor < len(text):
-        character = text[cursor]
-        if character < "0" or character > "9":
-            raise IntegerError(f"not an integer: {token}")
-        cursor += 1
-    value = sign * int(text)
-    if value > MAX_INTEGER or value < -MAX_INTEGER:
-        raise IntegerError(f"out of range: {token}")
-    return value
-
-
-def seconds_ceiling(value):
-    """남은 초를 올림 정수로 바꾼다(부동소수 오차는 TTL_EPSILON 으로 흡수)."""
-    if value <= 0:
-        return 0
-    whole = int(value)
-    if value - whole > TTL_EPSILON:
-        return whole + 1
-    return whole
+    negative = token[0] == "-"
+    digits = token[1:] if negative else token
+    if not digits:
+        raise IntegerError("sign only")
+    limit = -MIN_INTEGER if negative else MAX_INTEGER
+    magnitude = 0
+    for character in digits:
+        if not "0" <= character <= "9":
+            raise IntegerError("invalid integer digit")
+        magnitude = 10 * magnitude + ord(character) - ord("0")
+        if magnitude > limit:
+            raise IntegerError("integer out of range")
+    return -magnitude if negative else magnitude
 
 
 class MiniRedis:
     """CLI 가 사용하는 미니 Redis 인스턴스.
 
-    시계를 주입할 수 있어(`clock=`) TTL 테스트를 결정적으로 만들 수 있다.
+    `clock=`에 초 단위 시계를 주입해 TTL을 결정적으로 테스트할 수 있다.
     """
 
     def __init__(self, clock=None):
-        #: 현재 시각을 초 단위 실수로 돌려주는 함수. 테스트에서는 가짜 시계를 넣는다.
-        self._clock = clock if clock is not None else time.time
+        self._clock = clock
         self._data = HashMap()
         self._ttl = HashMap()
         self._lru = DoublyLinkedList()
         self._lru_index = HashMap()
         self._expiry = MinHeap()
+        self._used_memory = 0
         self._maxmemory = 0
         self._evicted = 0
         self._pubsub = PubSubBroker()
 
     # ── 시간·내부 정리 ──────────────────────────────────────────────────────
-    def _now(self):
-        """현재 시각(초)."""
-        return self._clock()
+    def _now_ns(self):
+        """단조 시각을 정수 나노초 단위로 돌려준다."""
+        if self._clock is None:
+            return time.monotonic_ns()
+        return round(self._clock() * NANOSECONDS_PER_SECOND)
+
+    def _compact_expiry(self):
+        """유효 TTL 수가 작아졌거나 낡은 힙 항목이 쌓이면 힙을 재구성한다."""
+        if self._expiry.size() <= 2 * self._ttl.size() + EXPIRY_HEAP_SLACK:
+            return
+        expiry = MinHeap()
+        for key in self._ttl.keys():
+            expiry.push((self._ttl.get(key), key))
+        self._expiry = expiry
+
+    def _clear_expiry(self, key):
+        """현재 TTL을 지우고 낡은 항목의 누적을 제한한다."""
+        if self._ttl.remove(key):
+            self._compact_expiry()
 
     def _remove_key(self, key):
         """데이터·TTL·LRU 세 구조에서 키를 함께 제거한다(DEL 의 실제 동작)."""
-        self._data.remove(key)
-        self._ttl.remove(key)
+        value = self._data.get(key)
+        if value is not None:
+            self._used_memory -= self._entry_size(key, value)
+            self._data.remove(key)
+        self._clear_expiry(key)
         node = self._lru_index.get(key)
         if node is not None:
             self._lru.remove_node(node)
@@ -137,7 +142,7 @@ class MiniRedis:
         deadline = self._ttl.get(key)
         if deadline is None:
             return False
-        if deadline <= self._now():
+        if deadline <= self._now_ns():
             self._remove_key(key)
             return True
         return False
@@ -150,7 +155,7 @@ class MiniRedis:
         """
         while not self._expiry.is_empty():
             entry = self._expiry.peek()
-            if entry[0] > self._now():
+            if entry[0] > self._now_ns():
                 break
             expire_at, key = self._expiry.pop()
             current = self._ttl.get(key)
@@ -160,11 +165,7 @@ class MiniRedis:
     # ── 메모리 ──────────────────────────────────────────────────────────────
     def used_memory(self):
         """Σ(len(utf8(key)) + len(utf8(value))) — 구조 오버헤드는 제외한다."""
-        total = 0
-        for key in self._data.keys():
-            value = self._data.get(key)
-            total += utf8_length(key) + utf8_length(value)
-        return total
+        return self._used_memory
 
     def maxmemory(self):
         """현재 maxmemory(0 = 무제한)."""
@@ -214,7 +215,8 @@ class MiniRedis:
             raise OutOfMemoryError("single entry exceeds maxmemory")
         self._purge_if_expired(key)
         # 덮어쓰기: 기존 TTL 은 초기화한다(힙의 낡은 엔트리는 lazy deletion 이 버린다).
-        self._ttl.remove(key)
+        self._clear_expiry(key)
+        previous = self._data.get(key)
         node = self._lru_index.get(key)
         if node is None:
             node = self._lru.insert_front(key)
@@ -223,6 +225,9 @@ class MiniRedis:
             # 이미 있는 키는 갱신이므로 MRU 로 올린다.
             self._lru.move_to_front(node)
         self._data.put(key, value)
+        self._used_memory += entry_size
+        if previous is not None:
+            self._used_memory -= self._entry_size(key, previous)
         self._evict_until_fit()
         return "OK"
 
@@ -279,9 +284,10 @@ class MiniRedis:
         if seconds <= 0:
             self._remove_key(key)
             return 1
-        deadline = self._now() + seconds
+        deadline = self._now_ns() + seconds * NANOSECONDS_PER_SECOND
         self._ttl.put(key, deadline)
         self._expiry.push((deadline, key))
+        self._compact_expiry()
         return 1
 
     def ttl(self, key):
@@ -292,11 +298,11 @@ class MiniRedis:
         deadline = self._ttl.get(key)
         if deadline is None:
             return -1
-        remaining = deadline - self._now()
+        remaining = deadline - self._now_ns()
         if remaining <= 0:
             self._remove_key(key)
             return -2
-        return seconds_ceiling(remaining)
+        return (remaining + NANOSECONDS_PER_SECOND - 1) // NANOSECONDS_PER_SECOND
 
     # ── Pub/Sub ─────────────────────────────────────────────────────────────
     def publish(self, channel, message):

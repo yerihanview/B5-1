@@ -13,14 +13,15 @@
 
 
 class Node:
-    """이중 연결 리스트의 노드. `prev`, `next`, `data` 세 필드만 갖는다."""
+    """연결 포인터와 데이터를 보관하고 소속 리스트를 추적한다."""
 
-    __slots__ = ("prev", "next", "data")
+    __slots__ = ("prev", "next", "data", "_owner")
 
     def __init__(self, data):
         self.prev = None
         self.next = None
         self.data = data
+        self._owner = None
 
     def __repr__(self):
         return f"Node({self.data!r})"
@@ -72,6 +73,7 @@ class DoublyLinkedList:
     def insert_front(self, data):
         """맨 앞에 데이터를 넣고 그 노드를 돌려준다. O(1)."""
         node = Node(data)
+        node._owner = self
         node.next = self._head
         if self._head is not None:
             self._head.prev = node
@@ -84,6 +86,7 @@ class DoublyLinkedList:
     def insert_back(self, data):
         """맨 뒤에 데이터를 넣고 그 노드를 돌려준다. O(1)."""
         node = Node(data)
+        node._owner = self
         node.prev = self._tail
         if self._tail is not None:
             self._tail.next = node
@@ -107,8 +110,8 @@ class DoublyLinkedList:
 
     def remove_node(self, node):
         """주어진 노드를 리스트에서 떼어 내고 그 데이터를 돌려준다. O(1)."""
-        if node is None:
-            raise ValueError("remove_node requires a node")
+        if not isinstance(node, Node) or node._owner is not self:
+            raise ValueError("node does not belong to this list")
         if node.prev is not None:
             node.prev.next = node.next
         else:
@@ -121,13 +124,14 @@ class DoublyLinkedList:
             self._tail = node.prev
         node.prev = None
         node.next = None
+        node._owner = None
         self._size -= 1
         return node.data
 
     def move_to_front(self, node):
         """이미 리스트에 있는 노드를 맨 앞으로 옮긴다. O(1)."""
-        if node is None:
-            raise ValueError("move_to_front requires a node")
+        if not isinstance(node, Node) or node._owner is not self:
+            raise ValueError("node does not belong to this list")
         if node is self._head:
             return node
         # 1) 현재 위치에서 떼어 낸다(크기는 그대로 두기 위해 직접 포인터만 고친다).

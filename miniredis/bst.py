@@ -14,6 +14,9 @@
 """
 
 
+from .linked_list import DoublyLinkedList
+
+
 class BSTNode:
     """BST 노드: 키 + 값(선택) + 왼쪽/오른쪽 자식."""
 
@@ -142,13 +145,13 @@ class BST:
     def inorder_keys(self):
         """중위 순회한 키 목록(= 오름차순)."""
         ordered = []
-        stack = []
+        stack = DoublyLinkedList()
         current = self._root
-        while current is not None or stack:
+        while current is not None or not stack.is_empty():
             while current is not None:
-                stack.append(current)
+                stack.insert_front(current)
                 current = current.left
-            current = stack.pop()
+            current = stack.remove_front()
             ordered.append(current.key)
             current = current.right
         return ordered
@@ -175,15 +178,15 @@ class BST:
         """트리 높이(루트만 있으면 1, 비었으면 0)."""
         if self._root is None:
             return 0
-        frontier = [self._root]
+        queue = DoublyLinkedList()
+        queue.insert_back(self._root)
         height = 0
-        while frontier:
+        while not queue.is_empty():
             height += 1
-            next_frontier = []
-            for node in frontier:
+            for _ in range(queue.size()):
+                node = queue.remove_front()
                 if node.left is not None:
-                    next_frontier.append(node.left)
+                    queue.insert_back(node.left)
                 if node.right is not None:
-                    next_frontier.append(node.right)
-            frontier = next_frontier
+                    queue.insert_back(node.right)
         return height

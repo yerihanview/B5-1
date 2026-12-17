@@ -55,8 +55,8 @@
 5. **에러 문구는 표준 목록만 쓴다.** 새 문구가 필요하면 `cli.py` 상단 상수와 `docs/RTM.md` 를
    함께 갱신한다. 표준 4종(unknown command / wrong number of arguments / value is not an integer /
    OOM)은 글자 단위로 유지한다.
-6. **TTL 계산 규칙을 바꾸지 않는다.** `seconds_ceiling`(올림, `TTL_EPSILON` 흡수)은 채점기와
-   문서가 공유하는 계약이다. 바꾸면 블록 7 기대값을 함께 고친다.
+6. **TTL은 정수 나노초로 계산하고 남은 초를 올림한다.** 기본 시계는 단조 시계를 사용한다.
+   테스트용으로 주입하는 시계는 초 단위를 유지한다.
 
 ---
 

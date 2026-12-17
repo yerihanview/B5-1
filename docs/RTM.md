@@ -58,7 +58,7 @@
 | R-26 | `EXPIRE` 키 없음 0 (§4-4) | `MiniRedis.expire` | 블록 7 | ✅ |
 | R-27 | `EXPIRE seconds <= 0` 즉시 삭제 후 1 (§4-4) | `MiniRedis.expire` | 블록 7 — 0/음수 | ✅ |
 | R-28 | `EXPIRE` 정상 1 (§4-4) | `MiniRedis.expire` | 블록 7 | ✅ |
-| R-29 | `TTL` 없음 -2 / 만료 없음 -1 / 남은 초 N (§4-4) | `MiniRedis.ttl`, `seconds_ceiling` | 블록 7 — 3개 항목 | ✅ |
+| R-29 | `TTL` 없음 -2 / 만료 없음 -1 / 남은 초 N (§4-4) | `MiniRedis.ttl`, `MiniRedis._now_ns` | 블록 7 — 3개 항목 | ✅ |
 | R-30 | 힙으로 가장 이른 만료를 빠르게 찾기, lazy deletion 허용 (§4-4) | `_expiry`(MinHeap) + `_purge_due` | 블록 7 — 낡은 엔트리 무시 | ✅ |
 
 ### 1-5. CLI·에러 (미션 §4-5)

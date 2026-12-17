@@ -137,19 +137,6 @@ while not queue.is_empty():
         queue.insert_back(current.right)
 ```
 
-### 3.4 실제 사용처 ③ — 해시맵 리해싱
-
-`miniredis/hashmap.py` 의 `_rehash` 는 옛 버킷 체인을 **순서대로 소비**하며 새 버킷에 옮긴다.
-체인은 이중 연결 리스트이므로 앞에서부터 꺼내는 이 루프가 곧 큐 소비다.
-
-```python
-for entry in old_buckets.get(bucket_index):   # 앞 → 뒤 순회(이터레이터)
-    target = self._buckets.get(self._bucket_index(entry.key, new_capacity))
-    target.insert_front(entry)
-```
-
----
-
 ## 4. 덱 (양방향)
 
 ### 4.1 정의와 연산
@@ -229,7 +216,7 @@ deque_back = values.remove_back()       # "back"
 | 구조 | 삽입 | 삭제 | 조회 | 이 저장소의 구현 |
 |---|---|---|---|---|
 | 스택 | O(1) | O(1) | O(1) | `binary_tree` 순회 스택 |
-| 큐 | O(1) | O(1) | O(1) | `pubsub` 버퍼, `level_order`, `_rehash` |
+| 큐 | O(1) | O(1) | O(1) | `pubsub` 버퍼, `level_order` |
 | 덱 | O(1) | O(1) | O(1) | `engine` LRU |
 | 해시맵 | 평균 O(1) / 최악 O(n) | 평균 O(1) | 평균 O(1) | `hashmap` (체인 길이만큼) |
 | 최소 힙 | O(log n) | O(log n) | O(1) (최솟값) | `minheap` TTL 만료 힙 |

@@ -114,6 +114,12 @@ def tokenize(line):
     return tokens
 
 
+def _quote(value):
+    """큰따옴표와 역슬래시를 이스케이프한 문자열을 돌려준다."""
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
 def format_bulk_array(items):
     """Redis 스타일 배열 출력: `1. "값"`, 비면 `(empty array)`."""
     if not items:
@@ -121,7 +127,7 @@ def format_bulk_array(items):
     lines = []
     position = 1
     for item in items:
-        lines.append(f'{position}. "{item}"')
+        lines.append(f"{position}. {_quote(item)}")
         position += 1
     return lines
 
@@ -133,7 +139,8 @@ def format_pairs(pairs):
     lines = []
     position = 1
     for subscriber_id, message in pairs:
-        lines.append(f'{position}. "{subscriber_id} <- {message}"')
+        rendered = _quote(f"{subscriber_id} <- {message}")
+        lines.append(f"{position}. {rendered}")
         position += 1
     return lines
 
@@ -178,7 +185,7 @@ def execute(engine, line):
         value = engine.get(arguments[0])
         if value is None:
             return ["(nil)"], False
-        return [f'"{value}"'], False
+        return [_quote(value)], False
 
     if command == "DEL":
         if len(arguments) != 1:

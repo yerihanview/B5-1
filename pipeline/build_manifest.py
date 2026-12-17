@@ -35,6 +35,7 @@ ARTIFACTS = [
     ("miniredis/engine.py", "저장소·메모리·LRU·TTL 엔진"),
     ("miniredis/cli.py", "파서·디스패치·출력"),
     ("test/verify_b5_1.py", "100점 무인 채점기"),
+    ("test/test_audit_regressions.py", "교차 감사 결함 회귀 테스트"),
     ("test/INTERNAL_TEST_REPORT.md", "내부 검증·초안 결함 기록"),
     ("pipeline/generate.py", "무인 초안 생성 파이프라인"),
     ("pipeline/cross_audit.py", "이종 모델 적대적 교차 심사 러너"),
