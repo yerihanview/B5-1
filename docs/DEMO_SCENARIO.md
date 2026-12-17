@@ -111,8 +111,7 @@ mini-redis> KEYS
 1. "user:2"
 2. "user:3"
 ```
-- **검증 포인트**: `user:1`(6+5=11) + `user:2`(6+3=9) + `user:3`(6+7=13) = 33 > 30 이므로
-  가장 오래된 `user:1` 이 제거되어 22 가 되는지. `evicted_keys` 가 1 인지.
+- **검증 포인트**는 세 번째 SET의 메모리 변화다. SET 직전 **20바이트**(`user:1` 11 + `user:2` 9) → `user:3` 13바이트 반영 직후 **33바이트** → 한도 30을 넘겨 LRU 꼬리의 `user:1` 11바이트 퇴거 → **22바이트**, `evicted_keys` **0 → 1**. 33바이트는 SET 내부의 중간값이며, 완료 후 `INFO memory`에는 22바이트가 표시된다.
 
 ```text
 mini-redis> CONFIG SET maxmemory 5

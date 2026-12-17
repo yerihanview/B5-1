@@ -38,8 +38,8 @@
     {
       "path": "README.md",
       "role": "프로젝트 개요·설계 결정·요구 충족 매트릭스",
-      "bytes": 23062,
-      "sha256": "f16daf0111f2663203fdf0d0571e28d9a75f7251ffb94a635ec2570210f1889a"
+      "bytes": 24414,
+      "sha256": "3c6b080fdf8e1270a4bf51f1f10edf1ec443968a9b254db6f424e0d380b35fc3"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -146,8 +146,14 @@
     {
       "path": "pipeline/build_manifest.py",
       "role": "매니페스트 생성기",
-      "bytes": 6707,
-      "sha256": "7398630429614e4b04a23d7ce56cfb2445725d4ecd2f93a208787f3fc5761f1b"
+      "bytes": 6784,
+      "sha256": "77e53d1f6a8b5dfa9c279f3c13ee3b3c5cff6768000fab2d1cbdecb52993e8ca"
+    },
+    {
+      "path": "pipeline/benchmark_keys.py",
+      "role": "10만 키 KEYS 단계별 벤치마크",
+      "bytes": 2346,
+      "sha256": "0d0a5b4b6a7f4ae955679e814cd48607c626cc62217a4c5df74439dd861c63a6"
     },
     {
       "path": "docs/MISSION.md",
@@ -176,8 +182,8 @@
     {
       "path": "docs/DEMO_SCENARIO.md",
       "role": "자동·수동 시연 절차",
-      "bytes": 7664,
-      "sha256": "254c278083a57dd77244234f3e91c7139854d859ef6e34c9c8f160e8a64037cc"
+      "bytes": 7868,
+      "sha256": "241a96ae7408a81487ae3575262d5b4cfbb22d5f467708387b7cbfec7eab8a84"
     },
     {
       "path": "docs/AUDIT_REPORT.md",
@@ -193,7 +199,7 @@
     }
   ],
   "verification": {
-    "generated_at": "2026-12-17 13:40:11",
+    "generated_at": "2026-12-17 13:55:51",
     "self_grader": {
       "command": "python3 test/verify_b5_1.py",
       "score": "100/100",
