@@ -1,0 +1,23 @@
+{
+  "generated_at": "20261217T005456Z",
+  "api_base": "https://copa.codyssey.kr/v1",
+  "runs": [
+    {
+      "requested_model": "claude-sonnet-4",
+      "model": "claude-haiku-4",
+      "latency_s": 34.5,
+      "usage": {
+        "prompt_tokens": 10199,
+        "completion_tokens": 4000,
+        "total_tokens": 14199
+      },
+      "finish_reason": "length",
+      "attempt": 1,
+      "task": "demo_scenario",
+      "drafts": [
+        "pipeline/drafts/demo_scenario/docs/DEMO_SCENARIO.md"
+      ],
+      "draft_static_check": []
+    }
+  ]
+}
