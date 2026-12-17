@@ -38,8 +38,8 @@
     {
       "path": "README.md",
       "role": "프로젝트 개요·설계 결정·요구 충족 매트릭스",
-      "bytes": 16610,
-      "sha256": "211a9bd7a5bbe303c87860393ab68600226d8695fb037b053191656c787cfd24"
+      "bytes": 23062,
+      "sha256": "f16daf0111f2663203fdf0d0571e28d9a75f7251ffb94a635ec2570210f1889a"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -193,7 +193,7 @@
     }
   ],
   "verification": {
-    "generated_at": "2026-12-17 11:11:15",
+    "generated_at": "2026-12-17 13:40:11",
     "self_grader": {
       "command": "python3 test/verify_b5_1.py",
       "score": "100/100",
