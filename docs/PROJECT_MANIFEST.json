@@ -158,8 +158,8 @@
     {
       "path": "docs/RTM.md",
       "role": "요구사항 추적 매트릭스",
-      "bytes": 9704,
-      "sha256": "57a24b37bf7e858d2510611dc1bd831ca882c2537d9b0eea9c0fa28e45e40540"
+      "bytes": 10182,
+      "sha256": "09bd9d4577e826cc154bfc8732a8bf39fc2d1fabe723f6c3e60d81a35dfe9e20"
     },
     {
       "path": "docs/SUBMISSION.md",
@@ -187,7 +187,7 @@
     }
   ],
   "verification": {
-    "generated_at": "2026-12-17 10:09:38",
+    "generated_at": "2026-12-17 10:09:55",
     "self_grader": {
       "command": "python3 test/verify_b5_1.py",
       "score": "100/100",

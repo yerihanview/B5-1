@@ -109,6 +109,9 @@
 | X-02 | `SORTEDKEYS` | `MiniRedis.sorted_keys`(BST) | 보너스 4 를 CLI 에서 확인 |
 | X-03 | `HELP` | `cli.HELP_LINES` | 명령 목록 |
 | X-04 | 닫히지 않은 따옴표 → `ERR Protocol error: unbalanced quotes in request` | `cli.tokenize` | 미션에 문구 규정 없음 |
+| X-05 | `CONFIG SET` 외 파라미터/서브커맨드 → `ERR Unsupported CONFIG parameter: '<param>'` | `cli.execute`(CONFIG 분기) | 미션은 `maxmemory` 만 규정 |
+| X-06 | `INFO` 다른 섹션 → `ERR unsupported INFO section '<section>'` | `cli.execute`(INFO 분기) | 미션은 `INFO memory` 만 규정 |
+| X-07 | 알 수 없는 `PUBSUB` 서브커맨드 → `ERR unknown subcommand '<sub>' for PUBSUB` | `cli.execute`(PUBSUB 분기) | 확장 명령 내부 규칙 |
 
 ## 5. 검증 인프라 (자체 기준)
 
