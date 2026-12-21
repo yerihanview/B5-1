@@ -42,7 +42,7 @@ if sys.argv[1] == "1":
         pass
 
 def pause(description):
-    print("\n▶ " + ("[Enter] " if terminal else "") + description, flush=True)
+    print("\n▶ " + description + (" [Enter]" if terminal else ""), flush=True)
     if terminal and not terminal.readline():
         raise SystemExit(130)
 
