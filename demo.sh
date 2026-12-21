@@ -10,7 +10,7 @@
 #   Step 6  자체 채점 — test/verify_b5_1.py (100점 무인)
 #
 # 사용법:
-#   bash demo.sh                     # 엔터(Enter)를 누르며 한 단계씩 진행
+#   bash demo.sh                     # 엔터(Enter)를 누르며 단계 및 CLI 명령별 진행
 #   bash demo.sh --non-interactive   # 무인 스모크 테스트 (CI/자동 검증용)
 # ==============================================================================
 set -e
@@ -60,9 +60,37 @@ step_banner() {
     printf "${BOLD}${CYAN}======================================================================${NC}\n"
 }
 
-# REPL 에 명령 묶음을 표준입력으로 넣고 출력을 그대로 보여 준다.
+# 실제 CLI execute()를 호출하며 명령별 프롬프트와 응답을 표시한다.
 run_commands() {
-    printf '%s\n' "$1" | "$PYTHON" main.py
+    "$PYTHON" - "$INTERACTIVE" "$1" <<'PY_CLI'
+import sys
+from miniredis.cli import PROMPT, execute
+from miniredis.engine import MiniRedis
+
+engine = MiniRedis()
+terminal = None
+if sys.argv[1] == "1":
+    try:
+        terminal = open("/dev/tty", "r")
+    except OSError:
+        pass
+print("\n[새 MiniRedis 세션 — 빈 저장소, 기본 설정]", flush=True)
+try:
+    for command in sys.argv[2].splitlines():
+        if terminal is not None:
+            print("▶ [Enter] 다음 명령 실행: " + command, flush=True)
+            if not terminal.readline():
+                raise SystemExit(130)
+        print(PROMPT + command, flush=True)
+        lines, should_exit = execute(engine, command)
+        for line in lines:
+            print(line, flush=True)
+        if should_exit:
+            break
+finally:
+    if terminal is not None:
+        terminal.close()
+PY_CLI
 }
 
 printf "${BOLD}${CYAN}======================================================================${NC}\n"
@@ -71,7 +99,7 @@ printf "${BOLD}${CYAN}    dict/set/collections 없이 직접 구현한 키-값 �
 printf "${BOLD}${CYAN}======================================================================${NC}\n"
 printf "  Python : %s\n" "$($PYTHON --version 2>&1)"
 printf "  작업 경로: %s\n" "$SCRIPT_DIR"
-printf "  금지 자료형 검사: dict/set/collections 0건 (AST)\n"
+printf "  금지 자료형 검사: Step 6에서 확인\n"
 
 pause_step
 
@@ -107,12 +135,12 @@ table.put("user:3", 3)
 print(f"  4개 삽입: 버킷 {table.bucket_count()}개로 2배 확장, 재해싱 {table.rehash_count()}회")
 
 # 같은 버킷에 떨어지는 두 키를 찾아 충돌 체이닝을 보여 준다.
-seen = {}
+seen = [None] * 8
 pair = None
 for index in range(400):
     candidate = f"collide:{index}"
     slot = HashMap.hash_key(candidate) % 8
-    if slot in seen:
+    if seen[slot] is not None:
         pair = (seen[slot], candidate, slot)
         break
     seen[slot] = candidate
@@ -159,7 +187,11 @@ DEL user:2
 DEL user:2
 DBSIZE
 SET greeting "Hello World"
-GET greeting'
+GET greeting
+GET user:9
+HELLO
+GET
+CONFIG SET maxmemory abc'
 printf "\n${GREEN}✔ 값은 큰따옴표/공백 없이 모두 허용되고, 출력은 Redis 스타일(OK/\"value\"/(integer) N/(nil))입니다.${NC}\n"
 pause_step
 
@@ -193,41 +225,48 @@ pause_step
 # ── Step 4 / 6 ───────────────────────────────────────────────────────────────
 step_banner "Step 4 / 6 — TTL: EXPIRE · TTL (힙 기반 만료 관리)"
 printf "EXPIRE 2 후 TTL 을 확인하고, 실제로 2.2초를 기다린 뒤 같은 세션에서 다시 조회합니다.\n"
-"$PYTHON" - <<'PY'
-import subprocess
+"$PYTHON" - "$INTERACTIVE" <<'PY'
 import sys
 import time
+from miniredis.cli import PROMPT, execute
+from miniredis.engine import MiniRedis
 
-proc = subprocess.Popen(
-    [sys.executable, "main.py"],
-    stdin=subprocess.PIPE,
-    stdout=subprocess.PIPE,
-    text=True,
-    bufsize=1,
-)
+engine = MiniRedis()
+terminal = None
+if sys.argv[1] == "1":
+    try:
+        terminal = open("/dev/tty", "r")
+    except OSError:
+        pass
 
+def pause(description):
+    print("▶ " + ("[Enter] " if terminal else "") + description, flush=True)
+    if terminal and not terminal.readline():
+        raise SystemExit(130)
 
 def send(command):
-    """REPL 에 명령을 보내고 그 명령의 출력 한 줄을 그대로 보여 준다."""
-    proc.stdin.write(command + "\n")
-    proc.stdin.flush()
-    line = proc.stdout.readline()
-    print("  " + line.rstrip("\n"), flush=True)
+    print(PROMPT + command, flush=True)
+    lines, _ = execute(engine, command)
+    for line in lines:
+        print(line, flush=True)
 
-
-send("SET session token")
-send("EXPIRE session 2")
-send("TTL session")
-print("  (2.2초 대기…)", flush=True)
-time.sleep(2.2)
-send("GET session")
-send("TTL session")
-send("EXISTS session")
-send("EXPIRE ghost 10")
-send("SET permanent value")
-send("TTL permanent")
-send("exit")
-proc.wait(timeout=30)
+try:
+    print("[새 MiniRedis 세션 — 빈 저장소, 기본 설정]")
+    pause("session 저장")
+    send("SET session token")
+    pause("만료 설정 및 최초 TTL 조회 (연속 실행)")
+    send("EXPIRE session 2")
+    send("TTL session")
+    print("  (2.2초 대기…)", flush=True)
+    time.sleep(2.2)
+    for command in ("GET session", "TTL session", "EXISTS session",
+                    "EXPIRE ghost 10", "SET permanent value", "TTL permanent",
+                    "EXPIRE permanent 60", "SET permanent value2", "TTL permanent", "exit"):
+        pause("다음 명령 실행: " + command)
+        send(command)
+finally:
+    if terminal:
+        terminal.close()
 PY
 printf "\n${GREEN}✔ 만료된 키는 조회 시 삭제되고 (nil)/-2 로 처리되며, 만료 없음은 -1 입니다.${NC}\n"
 pause_step
@@ -279,6 +318,8 @@ SUBSCRIBE news
 PUBLISH news "hello subscribers"
 PUBSUB CHANNELS
 PUBSUB NUMSUB news
+PUBSUB QUEUE news
+PUBSUB DRAIN news
 PUBSUB QUEUE news
 PUBLISH empty-channel hello'
 printf "${YELLOW}[확장] SORTEDKEYS — BST 중위 순회로 키 정렬${NC}\n"
