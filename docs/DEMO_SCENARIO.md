@@ -1,31 +1,30 @@
-# B5-1 시연 시나리오 (DEMO SCENARIO)
+# B5-1 시연 시나리오
 
-> 평가자가 `bash demo.sh` 한 줄로 6단계를 따라가거나, 터미널에서 직접 명령을 입력해
-> 요구 기능을 확인하는 절차다. 각 단계에 **무엇을 확인하는가(검증 포인트)** 를 적었다.
-> 모든 출력은 실제 실행 결과이며, 값이 실행 시점에 따라 달라지는 곳은 그 사실을 밝힌다.
-
-- 실행 환경: Python 3.8+ (검증 환경 3.12.16), 표준 라이브러리만 사용
-- 대화형 시연 시간은 명령별 설명 속도에 따라 달라진다.
-
----
-
-## 1. 자동 시연 (권장)
+## 1. 연속 CLI 시연 (권장)
 
 ```bash
-bash demo.sh                     # Enter로 단계 및 CLI 명령별 진행
-bash demo.sh --non-interactive   # 무인 실행(CI·자동 검증)
+bash demo.sh
+bash demo.sh --non-interactive
 ```
 
-`demo.sh`는 단계 사이와 각 CLI 명령 전에 Enter 입력을 기다린다. 실제 CLI의 `execute(engine, command)`와 `PROMPT`를 사용해 `mini-redis> 명령` 및 반환된 응답을 출력한다. 같은 명령 묶음에서는 하나의 MiniRedis를 유지하며, 독립 시나리오를 시작할 때는 새 세션임을 표시한다. 자료구조 직접 시연은 Python 출력으로 구분한다. `--non-interactive`에서는 입력 대기 없이 진행한다. TTL의 EXPIRE 2 및 첫 TTL 조회는 시간 경과에 따른 오해를 막기 위해 연속 실행한다. 마지막 단계는 `test/verify_b5_1.py`의 실제 채점 결과를 표시한다.
+하나의 MiniRedis 인스턴스를 시작부터 종료까지 유지한다. Enter마다 실제 CLI의 execute()를 호출하고 mini-redis> 명령 및 응답을 출력한다. 그 아래의 내부 상태는 시연 전용 출력이며 CLI 명세의 일부가 아니다. 관측은 엔진의 GET/KEYS 등 상태를 변경할 수 있는 명령을 호출하지 않고 실제 자료구조를 읽는다.
 
-| 단계 | 내용 | 검증 포인트 |
+| 단계 | 실행 흐름 | 관측 및 설명 |
 |---|---|---|
-| Step 1 | 이중 연결 리스트 · 체이닝 해시맵 · 최소 힙 | 여섯 연산 O(1), 충돌 체인 길이 2, 버킷 4→8 확장, 힙 pop 오름차순 |
-| Step 2 | String 명령 6종 및 표준 오류 | `OK`/`"value"`/`(integer) N`/`(nil)`, KEYS `1. "key"` 형식 |
-| Step 3 | 메모리 + LRU (미션 §8 예시) | `used_memory:22` / `maxmemory:30` / `evicted_keys:1`, `GET user:1` → `(nil)` |
-| Step 4 | TTL (실제 2.2초 대기) | `TTL` 남은 초, 만료 후 `(nil)`·`-2`, 만료 없음 `-1` |
-| Step 5 | 보너스 5종 및 Pub/Sub DRAIN | 동적 배열 capacity 2배, 트리 4순회, BST 중위 정렬, Pub/Sub 전달 수 |
-| Step 6 | 자체 채점 | `TOTAL 100/100 — ALL PASS` |
+| 1 | SET a, SET b, GET a, EXISTS, DBSIZE | 빈 저장소에서 키-값 저장, 조회, 해시 버킷 |
+| 2 | SET e, SET c, KEYS, GET e | a/e 충돌, 4번째 삽입에서 버킷 4→8, 리해싱 |
+| 3 | GET a, EXISTS b, DEL c, DEL c, GET ghost | LRU 갱신 조건, 삭제, 메모리 변화 |
+| 4 | maxmemory 15, SET d, INFO memory, GET b, OOM, maxmemory 0 | b 자동 제거, 15바이트 유지, 제거 횟수 1 |
+| 5 | SET session, EXPIRE session 5, EXPIRE a 2, TTL, 시간 전진, GET a, TTL, SET session, 시간 전진, DBSIZE | 최소 힙, TTL map, 만료 및 낡은 항목 정리 |
+| 6 | SET user:10/user:2/user:1, KEYS, SORTEDKEYS | 해시 순서와 BST 중위 순회 비교 |
+| 7 | SUBSCRIBE, PUBLISH, PUBSUB 조회 및 DRAIN | 구독자별 FIFO 큐 및 전달 수 |
+| 8 | HELLO, GET, CONFIG SET maxmemory abc, exit | 오류 표준 및 종료 (OOM은 4단계) |
+
+모든 단계에서 키-값, 키 수, LRU 순서, 메모리 정보를 표시한다. 단계별로 실제 해시 체인, TTL map/힙 배열, 구독자별 큐를 추가 표시한다. 데이터 표시 순서는 가독성을 위해 정렬한 것이며 실제 KEYS 순서와 다를 수 있다.
+
+TTL은 설명 시간에 영향을 받지 않도록 엔진의 clock 주입 기능을 사용한다. 시연 시계는 0초에서 시작하여 지정된 단계에서만 전진한다. 이는 Redis 명령이 아니며 실제 TTL 로직 자체는 그대로 실행된다. 실제 시간 경과 검증은 아래 수동 시연 또는 자동 검증을 사용한다.
+
+자료구조 단독 시연과 자동 채점은 본 시연과 분리한다. 다음 수동 예시는 독립적으로 실행할 때의 예시이며 연속 시연의 데이터 상태와는 다르다.
 
 ---
 
