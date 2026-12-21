@@ -5,28 +5,26 @@
 > 모든 출력은 실제 실행 결과이며, 값이 실행 시점에 따라 달라지는 곳은 그 사실을 밝힌다.
 
 - 실행 환경: Python 3.8+ (검증 환경 3.12.16), 표준 라이브러리만 사용
-- 시연 시간: 대화형 약 3~4분(Enter 6회), 비대화형 약 15초
+- 대화형 시연 시간은 명령별 설명 속도에 따라 달라진다.
 
 ---
 
 ## 1. 자동 시연 (권장)
 
 ```bash
-bash demo.sh                     # 엔터(Enter)를 누를 때마다 다음 단계로 진행
+bash demo.sh                     # Enter로 단계 및 CLI 명령별 진행
 bash demo.sh --non-interactive   # 무인 실행(CI·자동 검증)
 ```
 
-`demo.sh` 는 각 단계 출력 뒤에 `▶ [엔터(Enter)]를 누르면 다음 단계로 진행합니다...` 를 띄우고
-입력을 기다린다. 표준입력이 tty 가 아니거나 `--non-interactive` 이면 `(비대화형 모드 — 자동 진행)`
-으로 넘어간다. 마지막 단계에서 `test/verify_b5_1.py` 를 실행해 100/100 을 함께 보여 준다.
+`demo.sh`는 단계 사이와 각 CLI 명령 전에 Enter 입력을 기다린다. 실제 CLI의 `execute(engine, command)`와 `PROMPT`를 사용해 `mini-redis> 명령` 및 반환된 응답을 출력한다. 같은 명령 묶음에서는 하나의 MiniRedis를 유지하며, 독립 시나리오를 시작할 때는 새 세션임을 표시한다. 자료구조 직접 시연은 Python 출력으로 구분한다. `--non-interactive`에서는 입력 대기 없이 진행한다. TTL의 EXPIRE 2 및 첫 TTL 조회는 시간 경과에 따른 오해를 막기 위해 연속 실행한다. 마지막 단계는 `test/verify_b5_1.py`의 실제 채점 결과를 표시한다.
 
 | 단계 | 내용 | 검증 포인트 |
 |---|---|---|
 | Step 1 | 이중 연결 리스트 · 체이닝 해시맵 · 최소 힙 | 여섯 연산 O(1), 충돌 체인 길이 2, 버킷 4→8 확장, 힙 pop 오름차순 |
-| Step 2 | String 명령 6종 | `OK`/`"value"`/`(integer) N`/`(nil)`, KEYS `1. "key"` 형식 |
+| Step 2 | String 명령 6종 및 표준 오류 | `OK`/`"value"`/`(integer) N`/`(nil)`, KEYS `1. "key"` 형식 |
 | Step 3 | 메모리 + LRU (미션 §8 예시) | `used_memory:22` / `maxmemory:30` / `evicted_keys:1`, `GET user:1` → `(nil)` |
 | Step 4 | TTL (실제 2.2초 대기) | `TTL` 남은 초, 만료 후 `(nil)`·`-2`, 만료 없음 `-1` |
-| Step 5 | 보너스 5종 | 동적 배열 capacity 2배, 트리 4순회, BST 중위 정렬, Pub/Sub 전달 수 |
+| Step 5 | 보너스 5종 및 Pub/Sub DRAIN | 동적 배열 capacity 2배, 트리 4순회, BST 중위 정렬, Pub/Sub 전달 수 |
 | Step 6 | 자체 채점 | `TOTAL 100/100 — ALL PASS` |
 
 ---
